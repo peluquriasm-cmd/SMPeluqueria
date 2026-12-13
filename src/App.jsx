@@ -373,7 +373,7 @@ export default function App() {
   // --- FUNCIONES ADMIN ---
   const handlePinSubmit = (e) => {
     e.preventDefault();
-    if (pinInput === '112626') {
+    if (pinInput === '0903') {
       setIsAdminAuthenticated(true);
       setPinError(false);
       setPinInput('');
