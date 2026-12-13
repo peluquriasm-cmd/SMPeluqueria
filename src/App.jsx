@@ -373,7 +373,7 @@ export default function App() {
   // --- FUNCIONES ADMIN ---
   const handlePinSubmit = (e) => {
     e.preventDefault();
-    if (pinInput === '1234') {
+    if (pinInput === '112626') {
       setIsAdminAuthenticated(true);
       setPinError(false);
       setPinInput('');
@@ -1085,7 +1085,7 @@ export default function App() {
               <Lock className="w-6 h-6" />
             </div>
             <h2 className="text-lg font-bold">Panel de Administración</h2>
-            <p className="text-xs opacity-70 mt-1 mb-5">Ingresá tu PIN de acceso (Demo: 1234)</p>
+            <p className="text-xs opacity-70 mt-1 mb-5">Ingresá tu PIN de acceso </p>
 
             <form onSubmit={handlePinSubmit} className="space-y-3">
               <input
