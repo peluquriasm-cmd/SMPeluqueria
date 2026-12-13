@@ -1096,21 +1096,13 @@ export default function App() {
                 onChange={(e) => setPinInput(e.target.value)}
                 className="w-full text-center tracking-[0.5em] text-xl font-bold py-2.5 rounded-xl border border-zinc-300 bg-transparent focus:outline-none"
               />
-              {pinError && <p className="text-xs text-red-600">PIN incorrecto. Probá con 1234.</p>}
+              {pinError && <p className="text-xs text-red-600">PIN incorrecto.</p>}
               <button
                 type="submit"
                 className="w-full text-white font-semibold py-2.5 rounded-xl transition"
                 style={{ backgroundColor: theme.primaryColor }}
               >
                 Ingresar
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsAdminAuthenticated(true)}
-                className="w-full text-xs font-semibold py-1.5"
-                style={{ color: theme.accentColor }}
-              >
-                Acceso Rápido Demo
               </button>
             </form>
           </div>
