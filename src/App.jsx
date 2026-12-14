@@ -2333,6 +2333,7 @@ priceMax: 25000,
                 Guardar Servicio
               </button>
             </div>
+            </div>
           </form>
         </div>
       )}
