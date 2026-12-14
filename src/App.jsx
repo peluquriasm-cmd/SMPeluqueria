@@ -2192,16 +2192,7 @@ priceMax: 25000,
                     </div>
                   </div>
                 )}
-              </div>
-                <label className="block text-xs font-semibold mb-1">Precio ($)</label>
-                <input
-                  type="number"
-                  required
-                  value={editingService.price}
-                  onChange={(e) => setEditingService({ ...editingService, price: Number(e.target.value) })}
-                  className="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm"
-                />
-              </div>
+             
               <div>
                 <label className="block text-xs font-semibold mb-1">Duración (min)</label>
                 <input
