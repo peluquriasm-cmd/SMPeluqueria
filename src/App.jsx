@@ -244,7 +244,25 @@ export default function App() {
   useEffect(() => localStorage.setItem('sm_supplies_v1', JSON.stringify(supplies)), [supplies]);
   useEffect(() => localStorage.setItem('sm_appointments_v1', JSON.stringify(appointments)), [appointments]);
   useEffect(() => localStorage.setItem('sm_expenses_v1', JSON.stringify(expenses)), [expenses]);
+// --- HORARIOS Y DÍAS DE TRABAJO EDITABLES ---
+  const DEFAULT_SCHEDULE = {
+    1: { enabled: true, open: '09:00', close: '19:00', interval: 30 }, // Lun
+    2: { enabled: true, open: '09:00', close: '19:00', interval: 30 }, // Mar
+    3: { enabled: true, open: '09:00', close: '19:00', interval: 30 }, // Mié
+    4: { enabled: true, open: '09:00', close: '19:00', interval: 30 }, // Jue
+    5: { enabled: true, open: '09:00', close: '19:00', interval: 30 }, // Vie
+    6: { enabled: true, open: '09:00', close: '15:00', interval: 30 }, // Sáb
+    0: { enabled: false, open: '09:00', close: '13:00', interval: 30 }, // Dom
+  };
 
+  const [schedule, setSchedule] = useState(() => {
+    const saved = localStorage.getItem('sm_schedule_v1');
+    return saved ? JSON.parse(saved) : DEFAULT_SCHEDULE;
+  });
+
+  useEffect(() => {
+    localStorage.setItem('sm_schedule_v1', JSON.stringify(schedule));
+  }, [schedule]);
   // --- NAVEGACIÓN ---
   const [viewMode, setViewMode] = useState('client'); // 'client' | 'admin'
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
@@ -1137,6 +1155,7 @@ export default function App() {
               { id: 'supplies', label: 'Insumos y Stock', icon: Package },
               { id: 'finances', label: 'Gastos y Ganancias', icon: BarChart3 },
               { id: 'customize', label: 'Personalización y Redes', icon: Palette },
+          { id: 'schedule', label: 'Horarios', icon: Calendar },
             ].map((tab) => {
               const Icon = tab.icon;
               const active = adminTab === tab.id;
@@ -1283,6 +1302,9 @@ export default function App() {
                       category: 'Cabello',
                       duration: 45,
                       price: 15000,
+                      priceType: 'fixed', // 'fixed' | 'range'
+priceMin: 15000,
+priceMax: 25000,
                       image: '',
                       description: '',
                       recipe: [],
@@ -1621,7 +1643,229 @@ export default function App() {
               </div>
             </div>
           )}
+{/* =====================================================================
+          DÍAS Y HORARIOS DE TRABAJO EDITABLES
+         ===================================================================== */}
+      {adminTab === 'schedule' && (
+        <div
+          className="p-6 rounded-2xl border border-zinc-200 space-y-4 mb-6"
+          style={{ backgroundColor: theme.cardColor }}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-lg font-bold">Días y Horarios de Atención</h2>
+              <p className="text-xs opacity-70">
+                Activá o desactivá días y ajustá hora de inicio, cierre e intervalo de turnos.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSchedule(DEFAULT_SCHEDULE)}
+              className="text-xs px-3 py-1.5 rounded-lg border border-zinc-300 hover:bg-zinc-50 transition"
+            >
+              Restaurar horarios base
+            </button>
+          </div>
 
+          <div className="space-y-2.5">
+            {[
+              { key: 1, label: 'Lunes' },
+              { key: 2, label: 'Martes' },
+              { key: 3, label: 'Miércoles' },
+              { key: 4, label: 'Jueves' },
+              { key: 5, label: 'Viernes' },
+              { key: 6, label: 'Sábado' },
+              { key: 0, label: 'Domingo' },
+            ].map((day) => {
+              const cfg = schedule[day.key] || {
+                enabled: false,
+                open: '09:00',
+                close: '19:00',
+                interval: 30,
+              };
+              return (
+                <div
+                  key={day.key}
+                  className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border border-zinc-200/80"
+                >
+                  <label className="flex items-center gap-2.5 font-semibold text-sm min-w-[120px]">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(cfg.enabled)}
+                      onChange={(e) =>
+                        setSchedule((prev) => ({
+                          ...prev,
+                          [day.key]: { ...cfg, enabled: e.target.checked },
+                        }))
+                      }
+                    />
+                    <span>{day.label}</span>
+                  </label>
+
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span>Abre:</span>
+                    <input
+                      type="time"
+                      disabled={!cfg.enabled}
+                      value={cfg.open}
+                      onChange={(e) =>
+                        setSchedule((prev) => ({
+                          ...prev,
+                          [day.key]: { ...cfg, open: e.target.value },
+                        }))
+                      }
+                      className="px-2.5 py-1.5 rounded-lg border border-zinc-300 disabled:opacity-40"
+                    />
+                    <span>Cierra:</span>
+                    <input
+                      type="time"
+                      disabled={!cfg.enabled}
+                      value={cfg.close}
+                      onChange={(e) =>
+                        setSchedule((prev) => ({
+                          ...prev,
+                          [day.key]: { ...cfg, close: e.target.value },
+                        }))
+                      }
+                      className="px-2.5 py-1.5 rounded-lg border border-zinc-300 disabled:opacity-40"
+                    />
+                    <span>Cada:</span>
+                    <select
+                      disabled={!cfg.enabled}
+                      value={cfg.interval}
+                      onChange={(e) =>
+                        setSchedule((prev) => ({
+                          ...prev,
+                          [day.key]: { ...cfg, interval: Number(e.target.value) },
+                        }))
+                      }
+                      className="px-2.5 py-1.5 rounded-lg border border-zinc-300 disabled:opacity-40"
+                    >
+                      <option value={15}>15 min</option>
+                      <option value={30}>30 min</option>
+                      <option value={45}>45 min</option>
+                      <option value={60}>60 min</option>
+                    </select>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+{/* =====================================================================
+          DÍAS Y HORARIOS DE TRABAJO EDITABLES
+         ===================================================================== */}
+      {adminTab === 'schedule' && (
+        <div
+          className="p-6 rounded-2xl border border-zinc-200 space-y-4 mb-6"
+          style={{ backgroundColor: theme.cardColor }}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-lg font-bold">Días y Horarios de Atención</h2>
+              <p className="text-xs opacity-70">
+                Activá o desactivá días y ajustá hora de inicio, cierre e intervalo de turnos.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSchedule(DEFAULT_SCHEDULE)}
+              className="text-xs px-3 py-1.5 rounded-lg border border-zinc-300 hover:bg-zinc-50 transition"
+            >
+              Restaurar horarios base
+            </button>
+          </div>
+
+          <div className="space-y-2.5">
+            {[
+              { key: 1, label: 'Lunes' },
+              { key: 2, label: 'Martes' },
+              { key: 3, label: 'Miércoles' },
+              { key: 4, label: 'Jueves' },
+              { key: 5, label: 'Viernes' },
+              { key: 6, label: 'Sábado' },
+              { key: 0, label: 'Domingo' },
+            ].map((day) => {
+              const cfg = schedule[day.key] || {
+                enabled: false,
+                open: '09:00',
+                close: '19:00',
+                interval: 30,
+              };
+              return (
+                <div
+                  key={day.key}
+                  className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border border-zinc-200/80"
+                >
+                  <label className="flex items-center gap-2.5 font-semibold text-sm min-w-[120px]">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(cfg.enabled)}
+                      onChange={(e) =>
+                        setSchedule((prev) => ({
+                          ...prev,
+                          [day.key]: { ...cfg, enabled: e.target.checked },
+                        }))
+                      }
+                    />
+                    <span>{day.label}</span>
+                  </label>
+
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span>Abre:</span>
+                    <input
+                      type="time"
+                      disabled={!cfg.enabled}
+                      value={cfg.open}
+                      onChange={(e) =>
+                        setSchedule((prev) => ({
+                          ...prev,
+                          [day.key]: { ...cfg, open: e.target.value },
+                        }))
+                      }
+                      className="px-2.5 py-1.5 rounded-lg border border-zinc-300 disabled:opacity-40"
+                    />
+                    <span>Cierra:</span>
+                    <input
+                      type="time"
+                      disabled={!cfg.enabled}
+                      value={cfg.close}
+                      onChange={(e) =>
+                        setSchedule((prev) => ({
+                          ...prev,
+                          [day.key]: { ...cfg, close: e.target.value },
+                        }))
+                      }
+                      className="px-2.5 py-1.5 rounded-lg border border-zinc-300 disabled:opacity-40"
+                    />
+                    <span>Cada:</span>
+                    <select
+                      disabled={!cfg.enabled}
+                      value={cfg.interval}
+                      onChange={(e) =>
+                        setSchedule((prev) => ({
+                          ...prev,
+                          [day.key]: { ...cfg, interval: Number(e.target.value) },
+                        }))
+                      }
+                      className="px-2.5 py-1.5 rounded-lg border border-zinc-300 disabled:opacity-40"
+                    >
+                      <option value={15}>15 min</option>
+                      <option value={30}>30 min</option>
+                      <option value={45}>45 min</option>
+                      <option value={60}>60 min</option>
+                    </select>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+
+          
           {/* ---------------------------------------------------------------
               TAB 5: PERSONALIZACIÓN VISUAL Y REDES SOCIALES
              --------------------------------------------------------------- */}
@@ -1876,6 +2120,79 @@ export default function App() {
                 />
               </div>
               <div>
+                <label className="block text-xs font-semibold mb-1">Tipo de precio</label>
+                <select
+                  value={editingService.priceType || 'fixed'}
+                  onChange={(e) => {
+                    const nextType = e.target.value;
+                    setEditingService({
+                      ...editingService,
+                      priceType: nextType,
+                      priceMin: editingService.priceMin ?? editingService.price ?? 0,
+                      priceMax: editingService.priceMax ?? editingService.price ?? 0,
+                    });
+                  }}
+                  className="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm mb-2"
+                >
+                  <option value="fixed">Precio fijo</option>
+                  <option value="range">Rango (Desde - Hasta)</option>
+                </select>
+
+                {(editingService.priceType || 'fixed') === 'fixed' ? (
+                  <>
+                    <label className="block text-xs font-semibold mb-1">Precio ($)</label>
+                    <input
+                      type="number"
+                      required
+                      value={editingService.price}
+                      onChange={(e) =>
+                        setEditingService({
+                          ...editingService,
+                          price: Number(e.target.value),
+                          priceMin: Number(e.target.value),
+                          priceMax: Number(e.target.value),
+                        })
+                      }
+                      className="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm"
+                    />
+                  </>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block text-xs font-semibold mb-1">Desde ($)</label>
+                      <input
+                        type="number"
+                        required
+                        value={editingService.priceMin ?? editingService.price ?? 0}
+                        onChange={(e) => {
+                          const minVal = Number(e.target.value);
+                          setEditingService({
+                            ...editingService,
+                            priceMin: minVal,
+                            price: minVal,
+                          });
+                        }}
+                        className="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold mb-1">Hasta ($)</label>
+                      <input
+                        type="number"
+                        required
+                        value={editingService.priceMax ?? editingService.price ?? 0}
+                        onChange={(e) =>
+                          setEditingService({
+                            ...editingService,
+                            priceMax: Number(e.target.value),
+                          })
+                        }
+                        className="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
                 <label className="block text-xs font-semibold mb-1">Precio ($)</label>
                 <input
                   type="number"
