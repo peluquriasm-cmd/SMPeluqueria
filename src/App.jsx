@@ -465,7 +465,7 @@ export default function App() {
     if (editingService.id) {
       setServices((prev) => prev.map((s) => (s.id === editingService.id ? editingService : s)));
     } else {
-      setServices((prev) => [...prev, { ...editingService, id: `srv-${Date.now()}` }]);
+      setServices((prev) => [...prev, { ...editingService, id: srv-${Date.now()} }]);
     }
     setEditingService(null);
   };
