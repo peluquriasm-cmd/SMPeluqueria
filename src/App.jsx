@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   Scissors, Calendar, Clock, User, Phone, Plus, Trash2, Edit3, Check, X,
-  DollarSign, Package, TrendingUp, TrendingDown, AlertTriangle, Lock, Unlock,f
+  DollarSign, Package, TrendingUp, TrendingDown, AlertTriangle, Lock, Unlock,
   Download, Search, CheckCircle2, Sparkles, Receipt, BarChart3, ArrowRight,
   Palette, Image as ImageIcon, Upload, RotateCcw, Share2, ExternalLink
 } from 'lucide-react';
+```[cite: 10]
 
 // --- CONFIGURACIÓN VISUAL POR DEFECTO ---
 const DEFAULT_THEME = {
