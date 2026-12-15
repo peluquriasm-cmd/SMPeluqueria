@@ -386,7 +386,7 @@ export default function App() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `Turno_${theme.businessName.replace(/\s+/g, '_')}_${apt.date}.txt`;
+    a.download = Turno_${theme.businessName.replace(/\s+/g, '_')}_${apt.date}.txt;
     a.click();
     URL.revokeObjectURL(url);
   };
