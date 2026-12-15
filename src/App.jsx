@@ -378,11 +378,22 @@ const [agendaView, setAgendaView] = useState('week');
     setBookingStep(4);
   };
 
-  const downloadReceipt = (apt) => {
-    const srvNames = apt.serviceIds
-      .map((id) => services.find((s) => s.id === id)?.name || 'Servicio')
-      .join(', ');
-    const content = [
+  const content = [
+      '====================================',
+      ${theme.businessName.toUpperCase()} - COMPROBANTE DE TURNO,
+      '====================================',
+      Código de Reserva : #${apt.id.slice(-6)},
+      Cliente           : ${apt.clientName},
+      Teléfono          : ${apt.clientPhone},
+      Fecha             : ${apt.date},
+      Horario           : ${apt.time} hs,
+      Servicios         : ${srvNames},
+      Duración estimada : ${apt.totalDuration} min,
+      Total estimado    : ${formatCurrency(apt.totalPrice)},
+      Instagram         : ${theme.instagramHandle},
+      '====================================',
+      ¡Te esperamos en ${theme.businessName}!,
+    ].join('\n');
       '====================================',
       `${theme.businessName.toUpperCase()} - COMPROBANTE DE TURNO`,
       '====================================',
