@@ -367,19 +367,19 @@ export default function App() {
   };
   const content = [
       '====================================',
-      ´${theme.businessName.toUpperCase()} - COMPROBANTE DE TURNO`,
+      ${theme.businessName.toUpperCase()} - COMPROBANTE DE TURNO,
       '====================================',
-      `Código de Reserva : #${apt.id.slice(-6)}`,
-      `Cliente           : ${apt.clientName}`,
-      `Teléfono          : ${apt.clientPhone}`,
-      `Fecha             : ${apt.date}`,
-      `Horario           : ${apt.time} hs`,
-      `Servicios         : ${srvNames}`,
-      `Duración estimada : ${apt.totalDuration} min`,
-      `Total estimado    : ${formatCurrency(apt.totalPrice)}`,
-      `Instagram         : ${theme.instagramHandle}`,
+      Código de Reserva : #${apt.id.slice(-6)},
+      Cliente           : ${apt.clientName},
+      Teléfono          : ${apt.clientPhone},
+      Fecha             : ${apt.date},
+      Horario           : ${apt.time} hs,
+      Servicios         : ${srvNames},
+      Duración estimada : ${apt.totalDuration} min,
+      Total estimado    : ${formatCurrency(apt.totalPrice)},
+      Instagram         : ${theme.instagramHandle},
       '====================================',
-      `¡Te esperamos en ${theme.businessName}!`,
+      ¡Te esperamos en ${theme.businessName}!,
     ].join('\n');
 
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
