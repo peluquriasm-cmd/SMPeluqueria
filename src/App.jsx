@@ -383,9 +383,9 @@ const [agendaView, setAgendaView] = useState('week');
       .map((id) => services.find((s) => s.id === id)?.name || 'Servicio')
       .join(', ');
     const content = [
-      `==========================================`,
-      `   ${theme.businessName.toUpperCase()} - COMPROBANTE DE TURNO`,
-      `==========================================`,
+      '====================================',
+      `${theme.businessName.toUpperCase()} - COMPROBANTE DE TURNO`,
+      '====================================',
       `Código de Reserva : #${apt.id.slice(-6)}`,
       `Cliente           : ${apt.clientName}`,
       `Teléfono          : ${apt.clientPhone}`,
@@ -395,7 +395,7 @@ const [agendaView, setAgendaView] = useState('week');
       `Duración estimada : ${apt.totalDuration} min`,
       `Total estimado    : ${formatCurrency(apt.totalPrice)}`,
       `Instagram         : ${theme.instagramHandle}`,
-      `==========================================`,
+      '====================================',
       `¡Te esperamos en ${theme.businessName}!`,
     ].join('\n');
 
