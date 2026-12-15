@@ -360,7 +360,7 @@ const [agendaView, setAgendaView] = useState('week');
     if (!clientName.trim() || !clientPhone.trim() || !selectedTime || selectedServiceIds.length === 0) return;
 
     const newApt = {
-      id: `apt-${Date.now()}`,
+      id: apt-${Date.now()},
       clientName: clientName.trim(),
       clientPhone: clientPhone.trim(),
       date: selectedDate,
