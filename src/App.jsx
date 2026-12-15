@@ -284,19 +284,7 @@ export default function App() {
     serviceId: '',
     notes: '',
   });
-const [agendaView, setAgendaView] = useState('week');
-  const [agendaCursorDate, setAgendaCursorDate] = useState(todayStr);
-  const [selectedAgendaDate, setSelectedAgendaDate] = useState(todayStr);
-  const [showAllAgendaDates, setShowAllAgendaDates] = useState(false);
-  const [showManualAptModal, setShowManualAptModal] = useState(false);
-  const [manualApt, setManualApt] = useState({
-    clientName: '',
-    clientPhone: '',
-    date: todayStr,
-    time: '10:00',
-    serviceId: '',
-    notes: '',
-  });
+
   // --- ESTADOS VISTA CLIENTE ---
   const [clientTab, setClientTab] = useState('book'); // 'book' | 'my-bookings'
   const [bookingStep, setBookingStep] = useState(1);
@@ -377,23 +365,7 @@ const [agendaView, setAgendaView] = useState('week');
     setLastConfirmedBooking(newApt);
     setBookingStep(4);
   };
-
   const content = [
-      '====================================',
-      ${theme.businessName.toUpperCase()} - COMPROBANTE DE TURNO,
-      '====================================',
-      Código de Reserva : #${apt.id.slice(-6)},
-      Cliente           : ${apt.clientName},
-      Teléfono          : ${apt.clientPhone},
-      Fecha             : ${apt.date},
-      Horario           : ${apt.time} hs,
-      Servicios         : ${srvNames},
-      Duración estimada : ${apt.totalDuration} min,
-      Total estimado    : ${formatCurrency(apt.totalPrice)},
-      Instagram         : ${theme.instagramHandle},
-      '====================================',
-      ¡Te esperamos en ${theme.businessName}!,
-    ].join('\n');
       '====================================',
       `${theme.businessName.toUpperCase()} - COMPROBANTE DE TURNO`,
       '====================================',
