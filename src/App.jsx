@@ -681,7 +681,7 @@ export default function App() {
                 className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border border-zinc-200 hover:opacity-80 transition"
                 style={{ backgroundColor: theme.cardColor }}
               >
-                <Share2 className="w-4 h-4" color: style="{{" theme.accentColor }}/>
+                <Share2 className="w-4 h-4" style={{ color: theme.accentColor }} />
                 <span>{theme.instagramHandle}</span>
                 <ExternalLink className="w-3 h-3 opacity-50"/>
               </a>
