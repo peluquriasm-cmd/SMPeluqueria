@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   Scissors, Calendar, Clock, User, Phone, Plus, Trash2, Edit3, Check, X,
-  DollarSign, Package, TrendingUp, TrendingDown, AlertTriangle, Lock, Unlock,
+  DollarSign, Package, TrendingUp, TrendingDown, AlertTriangle, Lock, Unlock,f
   Download, Search, CheckCircle2, Sparkles, Receipt, BarChart3, ArrowRight,
   Palette, Image as ImageIcon, Upload, RotateCcw, Share2, ExternalLink
 } from 'lucide-react';
@@ -270,7 +270,32 @@ export default function App() {
   const [pinError, setPinError] = useState(false);
   const [adminTab, setAdminTab] = useState('agenda'); // 'agenda' | 'services' | 'supplies' | 'finances' | 'customize'
   const [copiedLink, setCopiedLink] = useState(false);
-
+  const [agendaView, setAgendaView] = useState('week'); // 'week' | 'month'
+  const [agendaCursorDate, setAgendaCursorDate] = useState(todayStr);
+  const [selectedAgendaDate, setSelectedAgendaDate] = useState(todayStr);
+  const [showAllAgendaDates, setShowAllAgendaDates] = useState(false);
+  const [showManualAptModal, setShowManualAptModal] = useState(false);
+  const [manualApt, setManualApt] = useState({
+    clientName: '',
+    clientPhone: '',
+    date: todayStr,
+    time: '10:00',
+    serviceId: '',
+    notes: '',
+  });
+const [agendaView, setAgendaView] = useState('week');
+  const [agendaCursorDate, setAgendaCursorDate] = useState(todayStr);
+  const [selectedAgendaDate, setSelectedAgendaDate] = useState(todayStr);
+  const [showAllAgendaDates, setShowAllAgendaDates] = useState(false);
+  const [showManualAptModal, setShowManualAptModal] = useState(false);
+  const [manualApt, setManualApt] = useState({
+    clientName: '',
+    clientPhone: '',
+    date: todayStr,
+    time: '10:00',
+    serviceId: '',
+    notes: '',
+  });
   // --- ESTADOS VISTA CLIENTE ---
   const [clientTab, setClientTab] = useState('book'); // 'book' | 'my-bookings'
   const [bookingStep, setBookingStep] = useState(1);
@@ -1180,44 +1205,284 @@ export default function App() {
           {/* ---------------------------------------------------------------
               TAB 1: AGENDA Y TURNOS
              --------------------------------------------------------------- */}
-          {adminTab === 'agenda' && (
+          {adminTab === 'agenda' && (() => {
+          const parseLocalDate = (str) => {
+            const [y, m, d] = (str || todayStr).split('-').map(Number);
+            return new Date(y, (m || 1) - 1, d || 1);
+          };
+          const toIsoDate = (dt) => {
+            const y = dt.getFullYear();
+            const m = String(dt.getMonth() + 1).padStart(2, '0');
+            const d = String(dt.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+          };
+
+          const cursorDt = parseLocalDate(agendaCursorDate);
+          const dayOfWeek = cursorDt.getDay();
+          const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+          const mondayDt = new Date(
+            cursorDt.getFullYear(),
+            cursorDt.getMonth(),
+            cursorDt.getDate() + diffToMonday
+          );
+
+          const calendarDays =
+            agendaView === 'week'
+              ? Array.from({ length: 7 }, (_, idx) => {
+                  const dt = new Date(
+                    mondayDt.getFullYear(),
+                    mondayDt.getMonth(),
+                    mondayDt.getDate() + idx
+                  );
+                  return { dateStr: toIsoDate(dt), dt, inCurrentMonth: true };
+                })
+              : (() => {
+                  const year = cursorDt.getFullYear();
+                  const month = cursorDt.getMonth();
+                  const firstDay = new Date(year, month, 1);
+                  const lastDay = new Date(year, month + 1, 0);
+                  const startOffset = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
+                  const gridStart = new Date(year, month, 1 - startOffset);
+                  const totalCells = Math.ceil((startOffset + lastDay.getDate()) / 7) * 7;
+                  return Array.from({ length: totalCells }, (_, idx) => {
+                    const dt = new Date(
+                      gridStart.getFullYear(),
+                      gridStart.getMonth(),
+                      gridStart.getDate() + idx
+                    );
+                    return { dateStr: toIsoDate(dt), dt, inCurrentMonth: dt.getMonth() === month };
+                  });
+                })();
+
+          const movePeriod = (direction) => {
+            const dt = parseLocalDate(agendaCursorDate);
+            if (agendaView === 'week') {
+              dt.setDate(dt.getDate() + direction * 7);
+            } else {
+              dt.setMonth(dt.getMonth() + direction);
+            }
+            const nextStr = toIsoDate(dt);
+            setAgendaCursorDate(nextStr);
+            setSelectedAgendaDate(nextStr);
+            setShowAllAgendaDates(false);
+          };
+
+          const periodLabel =
+            agendaView === 'week'
+              ? `Semana del ${calendarDays[0].dt.toLocaleDateString('es-AR', {
+                  day: '2-digit',
+                  month: 'short',
+                })} al ${calendarDays[6].dt.toLocaleDateString('es-AR', {
+                  day: '2-digit',
+                  month: 'short',
+                  year: 'numeric',
+                })}`
+              : cursorDt.toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
+
+          const openNewManualModal = (prefillDate = selectedAgendaDate || todayStr) => {
+            const defaultSrv = services[0];
+            setManualApt({
+              clientName: '',
+              clientPhone: '',
+              date: prefillDate,
+              time: '10:00',
+              serviceId: defaultSrv ? defaultSrv.id : '',
+              notes: 'Agendado por WhatsApp',
+            });
+            setShowManualAptModal(true);
+          };
+
+          const handleCreateManualAppointment = (e) => {
+            e.preventDefault();
+            if (!manualApt.clientName.trim() || !manualApt.date || !manualApt.time) return;
+            const srv = services.find((s) => s.id === manualApt.serviceId) || services[0];
+            const newApt = {
+              id: `apt-${Date.now()}`,
+              clientName: manualApt.clientName.trim(),
+              clientPhone: manualApt.clientPhone.trim() || 'WhatsApp / Sin teléfono',
+              date: manualApt.date,
+              time: manualApt.time,
+              serviceIds: srv ? [srv.id] : [],
+              totalPrice: srv ? Number(srv.price || 0) : 0,
+              totalDuration: srv ? Number(srv.duration || 30) : 30,
+              status: 'confirmed',
+              supplyCost: 0,
+              notes: manualApt.notes.trim() || 'Turno manual',
+            };
+            setAppointments((prev) => [...prev, newApt]);
+            setSelectedAgendaDate(manualApt.date);
+            setAgendaCursorDate(manualApt.date);
+            setShowAllAgendaDates(false);
+            setShowManualAptModal(false);
+          };
+
+          const filteredAppointments = appointments
+            .filter((apt) => (showAllAgendaDates ? true : apt.date === selectedAgendaDate))
+            .slice()
+            .sort((a, b) => (a.date + a.time < b.date + b.time ? -1 : 1));
+
+          return (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-xl font-bold">Gestión de Turnos</h2>
-                <button
-                  onClick={() => {
-                    const name = prompt('Nombre del cliente (Walk-in):');
-                    if (!name) return;
-                    const srv = services[0];
-                    setAppointments((prev) => [
-                      {
-                        id: `apt-${Date.now()}`,
-                        clientName: name,
-                        clientPhone: 'Sin teléfono',
-                        date: todayStr,
-                        time: new Date().toTimeString().slice(0, 5),
-                        serviceIds: srv ? [srv.id] : [],
-                        totalPrice: srv ? srv.price : 0,
-                        totalDuration: srv ? srv.duration : 30,
-                        status: 'confirmed',
-                        supplyCost: 0,
-                        notes: 'Cliente sin turno previo',
-                      },
-                      ...prev,
-                    ]);
-                  }}
-                  className="text-white px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-1.5"
-                  style={{ backgroundColor: theme.accentColor }}
-                >
-                  <Plus className="w-4 h-4" /> Turno Rápido en Local
-                </button>
+                <div>
+                  <h2 className="text-xl font-bold">Gestión de Turnos</h2>
+                  <p className="text-xs opacity-70">
+                    {showAllAgendaDates
+                      ? 'Mostrando todos los turnos agendados'
+                      : `Turnos del día ${selectedAgendaDate}`}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowAllAgendaDates((prev) => !prev)}
+                    className="px-3 py-2 rounded-xl text-xs font-semibold border border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-50"
+                  >
+                    {showAllAgendaDates ? 'Filtrar por día' : 'Ver todos'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openNewManualModal(selectedAgendaDate || todayStr)}
+                    className="text-white px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-1.5"
+                    style={{ backgroundColor: theme.accentColor }}
+                  >
+                    <Plus className="w-4 h-4" /> Agendar Turno
+                  </button>
+                </div>
               </div>
 
+              {/* Calendario Semanal / Mensual */}
+              <div
+                className="p-4 rounded-2xl border border-zinc-200 space-y-3"
+                style={{ backgroundColor: theme.cardColor }}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => movePeriod(-1)}
+                      className="px-2.5 py-1 rounded-lg border border-zinc-200 text-xs font-semibold hover:bg-zinc-100"
+                    >
+                      ←
+                    </button>
+                    <span className="text-sm font-bold capitalize">{periodLabel}</span>
+                    <button
+                      type="button"
+                      onClick={() => movePeriod(1)}
+                      className="px-2.5 py-1 rounded-lg border border-zinc-200 text-xs font-semibold hover:bg-zinc-100"
+                    >
+                      →
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAgendaCursorDate(todayStr);
+                        setSelectedAgendaDate(todayStr);
+                        setShowAllAgendaDates(false);
+                      }}
+                      className="px-2.5 py-1 rounded-lg border border-zinc-200 text-xs font-medium hover:bg-zinc-100"
+                    >
+                      Hoy
+                    </button>
+                  </div>
+
+                  <div className="flex items-center rounded-xl border border-zinc-200 overflow-hidden text-xs font-semibold">
+                    <button
+                      type="button"
+                      onClick={() => setAgendaView('week')}
+                      className={`px-3 py-1.5 ${
+                        agendaView === 'week' ? 'bg-zinc-900 text-white' : 'bg-white text-zinc-700'
+                      }`}
+                    >
+                      Semana
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAgendaView('month')}
+                      className={`px-3 py-1.5 ${
+                        agendaView === 'month' ? 'bg-zinc-900 text-white' : 'bg-white text-zinc-700'
+                      }`}
+                    >
+                      Mes
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold opacity-70">
+                  <div>Lun</div>
+                  <div>Mar</div>
+                  <div>Mié</div>
+                  <div>Jue</div>
+                  <div>Vie</div>
+                  <div>Sáb</div>
+                  <div>Dom</div>
+                </div>
+
+                <div className="grid grid-cols-7 gap-1.5">
+                  {calendarDays.map(({ dateStr, dt, inCurrentMonth }) => {
+                    const dayApts = appointments.filter(
+                      (a) => a.date === dateStr && a.status !== 'cancelled'
+                    );
+                    const isSelected = !showAllAgendaDates && selectedAgendaDate === dateStr;
+                    const isToday = dateStr === todayStr;
+
+                    return (
+                      <button
+                        key={dateStr}
+                        type="button"
+                        onClick={() => {
+                          setSelectedAgendaDate(dateStr);
+                          setShowAllAgendaDates(false);
+                        }}
+                        className={`p-2 rounded-xl border text-left transition min-h-[58px] flex flex-col justify-between ${
+                          isSelected
+                            ? 'border-zinc-900 ring-1 ring-zinc-900 bg-zinc-50'
+                            : 'border-zinc-200 hover:bg-zinc-50'
+                        } ${!inCurrentMonth ? 'opacity-40' : ''}`}
+                      >
+                        <div className="flex items-center justify-between w-full">
+                          <span className={`text-xs font-bold ${isToday ? 'underline' : ''}`}>
+                            {dt.getDate()}
+                          </span>
+                          {dayApts.length > 0 && (
+                            <span
+                              className="text-[10px] font-bold px-1.5 py-0.5 rounded-full text-white"
+                              style={{ backgroundColor: theme.primaryColor }}
+                            >
+                              {dayApts.length}
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-[10px] opacity-75 truncate">
+                          {dayApts.length > 0
+                            ? `${dayApts[0].time} ${dayApts[0].clientName.split(' ')[0]}`
+                            : 'Libre'}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Lista de Turnos */}
               <div className="grid gap-3">
-                {appointments
-                  .slice()
-                  .sort((a, b) => (a.date + a.time < b.date + b.time ? 1 : -1))
-                  .map((apt) => (
+                {filteredAppointments.length === 0 ? (
+                  <div
+                    className="p-6 rounded-2xl border border-zinc-200 text-center text-sm opacity-75 space-y-2"
+                    style={{ backgroundColor: theme.cardColor }}
+                  >
+                    <p>No hay turnos registrados para esta selección.</p>
+                    <button
+                      type="button"
+                      onClick={() => openNewManualModal(selectedAgendaDate || todayStr)}
+                      className="px-3 py-1.5 rounded-xl text-xs font-semibold text-white"
+                      style={{ backgroundColor: theme.accentColor }}
+                    >
+                      + Agendar turno en {selectedAgendaDate}
+                    </button>
+                  </div>
+                ) : (
+                  filteredAppointments.map((apt) => (
                     <div
                       key={apt.id}
                       className="p-4 rounded-2xl border border-zinc-200 flex flex-wrap items-center justify-between gap-4"
@@ -1229,17 +1494,20 @@ export default function App() {
                             className="text-white text-xs font-bold px-2.5 py-1 rounded-lg"
                             style={{ backgroundColor: theme.primaryColor }}
                           >
-                            {apt.date} • {apt.time}
+                            {apt.date} · {apt.time}
                           </span>
                           <h3 className="font-bold">{apt.clientName}</h3>
-                          <span className="text-xs opacity-60">({apt.clientPhone})</span>
+                          <span className="text-xs opacity-60">{apt.clientPhone}</span>
                         </div>
                         <p className="text-sm opacity-80 mt-1.5">
                           {apt.serviceIds
                             .map((id) => services.find((s) => s.id === id)?.name)
                             .filter(Boolean)
-                            .join(' + ')}
+                            .join(' + ') || 'Servicio'}
                         </p>
+                        {apt.notes && (
+                          <p className="text-xs opacity-65 mt-0.5">{apt.notes}</p>
+                        )}
                         {apt.status === 'completed' && (
                           <p className="text-xs text-emerald-700 font-medium mt-1">
                             Cobrado: {formatCurrency(apt.totalPrice)} | Costo insumos:{' '}
@@ -1253,15 +1521,19 @@ export default function App() {
                         {apt.status === 'confirmed' ? (
                           <>
                             <button
+                              type="button"
                               onClick={() => openCloseAppointmentModal(apt)}
-                              className="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5"
+                              className="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold"
                             >
-                              <Check className="w-4 h-4" /> Cobrar y Descontar Stock
+                              <Check className="w-4 h-4" />
                             </button>
                             <button
+                              type="button"
                               onClick={() =>
                                 setAppointments((prev) =>
-                                  prev.map((a) => (a.id === apt.id ? { ...a, status: 'cancelled' } : a))
+                                  prev.map((a) =>
+                                    a.id === apt.id ? { ...a, status: 'cancelled' } : a
+                                  )
                                 )
                               }
                               className="p-2 rounded-xl bg-red-50 text-red-600 hover:bg-red-100"
@@ -1283,10 +1555,36 @@ export default function App() {
                         )}
                       </div>
                     </div>
-                  ))}
+                  ))
+                )}
               </div>
-            </div>
-          )}
+
+              {/* Modal Agendar Turno Manual (WhatsApp / Teléfono) */}
+              {showManualAptModal && (
+                <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+                  <form
+                    onSubmit={handleCreateManualAppointment}
+                    className="bg-white text-zinc-900 rounded-2xl max-w-md w-full p-6 space-y-3"
+                  >
+                    <h3 className="text-lg font-bold">Agendar Turno Manual</h3>
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold">Nombre del cliente</label>
+                      <input
+                        type="text"
+                        required
+                        value={manualApt.clientName}
+                        onChange={(e) =>
+                          setManualApt((p) => ({ ...p, clientName: e.target.value }))
+                        }
+                        placeholder="Ej: Camila López"
+                        className="w-full border border-zinc-300 rounded-xl px-3 py-2 text-sm"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold">WhatsApp / Teléfono</label>
+                      <input
+                        type="text"
+                        value={
 
           {/* ---------------------------------------------------------------
               TAB 2: SERVICIOS, PRECIOS E IMÁGENES
