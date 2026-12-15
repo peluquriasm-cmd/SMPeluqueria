@@ -367,7 +367,7 @@ export default function App() {
   };
   const content = [
       '====================================',
-      `${theme.businessName.toUpperCase()} - COMPROBANTE DE TURNO`,
+      ´${theme.businessName.toUpperCase()} - COMPROBANTE DE TURNO`,
       '====================================',
       `Código de Reserva : #${apt.id.slice(-6)}`,
       `Cliente           : ${apt.clientName}`,
