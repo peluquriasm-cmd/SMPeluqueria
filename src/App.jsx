@@ -502,7 +502,7 @@ export default function App() {
          id: exp-${Date.now()},
           date: todayStr,
           category: 'Reposición de Stock',
-          description: `Compra de ${restockQty} ${restockModal.unit} de ${restockModal.name}`,
+          description: Compra de ${restockQty} ${restockModal.unit} de ${restockModal.name},
           amount: Number(restockTotalCost),
         },
         ...prev,
