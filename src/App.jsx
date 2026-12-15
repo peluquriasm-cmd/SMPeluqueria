@@ -739,7 +739,7 @@ export default function App() {
                           className="cursor-pointer rounded-2xl border-2 overflow-hidden transition-all flex flex-col"
                           style={{
                             borderColor: isSelected ? theme.accentColor : '#e4e4e7',
-                            backgroundColor: isSelected ? `${theme.accentColor}0D` : theme.cardColor,
+backgroundColor: isSelected ? ${theme.accentColor}0D : theme.cardColor,
                           }}
                         >
                           {srv.image && (
