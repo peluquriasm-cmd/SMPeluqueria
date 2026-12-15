@@ -499,7 +499,7 @@ export default function App() {
     if (restockAddExpense && restockTotalCost > 0) {
       setExpenses((prev) => [
         {
-          id: `exp-${Date.now()}`,
+         id: exp-${Date.now()},
           date: todayStr,
           category: 'Reposición de Stock',
           description: `Compra de ${restockQty} ${restockModal.unit} de ${restockModal.name}`,
