@@ -516,7 +516,7 @@ export default function App() {
     if (!newExpense.description.trim() || !newExpense.amount) return;
     setExpenses((prev) => [
       {
-        id: `exp-${Date.now()}`,
+        id: exp-${Date.now()},
         date: newExpense.date,
         category: newExpense.category,
         description: newExpense.description.trim(),
