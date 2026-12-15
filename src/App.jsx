@@ -676,7 +676,7 @@ export default function App() {
 
             {theme.instagramHandle && (
               <a
-                href={`https://instagram.com/${theme.instagramHandle.replace('@', '')}`}
+               href={https://instagram.com/${theme.instagramHandle.replace('@', '')}}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border border-zinc-200 hover:opacity-80 transition"
