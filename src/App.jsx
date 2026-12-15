@@ -476,7 +476,7 @@ export default function App() {
     if (editingSupply.id) {
       setSupplies((prev) => prev.map((s) => (s.id === editingSupply.id ? editingSupply : s)));
     } else {
-      setSupplies((prev) => [...prev, { ...editingSupply, id: `sup-${Date.now()}` }]);
+      setSupplies((prev) => [...prev, { ...editingSupply, id: sup-${Date.now()} }]);
     }
     setEditingSupply(null);
   };
