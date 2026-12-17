@@ -5,6 +5,9 @@ import {
   Download, Search, CheckCircle2, Sparkles, Receipt, BarChart3, ArrowRight,
   Palette, Image as ImageIcon, Upload, RotateCcw, Share2, ExternalLink
 } from 'lucide-react';
+import { ref, onValue, set } from 'firebase/database';
+import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'firebase/auth';
+import { db, auth } from './firebase';
 
 // --- CONFIGURACIÓN VISUAL POR DEFECTO ---
 const DEFAULT_THEME = {
@@ -38,7 +41,7 @@ const INITIAL_SERVICES = [
     category: 'Cabello',
     duration: 45,
     price: 15000,
-    image: '[https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=600&q=80](https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=600&q=80)',
+    image: 'https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=600&q=80',
     description: 'Asesoramiento, lavado relajante, corte a tijera/máquina y peinado con productos de acabado.',
     recipe: [
       { supplyId: 'sup-1', qty: 15 },
@@ -51,7 +54,7 @@ const INITIAL_SERVICES = [
     category: 'Barbería',
     duration: 60,
     price: 22000,
-    image: '[https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=600&q=80](https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=600&q=80)',
+    image: 'https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=600&q=80',
     description: 'Servicio completo con toalla caliente, aceites esenciales y definición con navaja.',
     recipe: [
       { supplyId: 'sup-1', qty: 15 },
@@ -65,7 +68,7 @@ const INITIAL_SERVICES = [
     category: 'Color',
     duration: 90,
     price: 42000,
-    image: '[https://images.unsplash.com/photo-1562322140-8baeececf3df?auto=format&fit=crop&w=600&q=80](https://images.unsplash.com/photo-1562322140-8baeececf3df?auto=format&fit=crop&w=600&q=80)',
+    image: 'https://images.unsplash.com/photo-1562322140-8baeececf3df?auto=format&fit=crop&w=600&q=80',
     description: 'Aplicación de tintura premium con protección capilar, lavado técnico y brushing.',
     recipe: [
       { supplyId: 'sup-2', qty: 60 },
@@ -79,7 +82,7 @@ const INITIAL_SERVICES = [
     category: 'Tratamientos',
     duration: 60,
     price: 28000,
-    image: '[https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=600&q=80](https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=600&q=80)',
+    image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=600&q=80',
     description: 'Recuperación de fibra capilar con máscara hidratante y sellado térmico.',
     recipe: [
       { supplyId: 'sup-1', qty: 20 },
@@ -96,7 +99,7 @@ const INITIAL_SUPPLIES = [
     stock: 2500,
     minStock: 500,
     unitCost: 12,
-    image: '[https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?auto=format&fit=crop&w=400&q=80](https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?auto=format&fit=crop&w=400&q=80)',
+    image: 'https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?auto=format&fit=crop&w=400&q=80',
   },
   {
     id: 'sup-2',
@@ -105,7 +108,7 @@ const INITIAL_SUPPLIES = [
     stock: 480,
     minStock: 180,
     unitCost: 95,
-    image: '[https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?auto=format&fit=crop&w=400&q=80](https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?auto=format&fit=crop&w=400&q=80)',
+    image: 'https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?auto=format&fit=crop&w=400&q=80',
   },
   {
     id: 'sup-3',
@@ -114,7 +117,7 @@ const INITIAL_SUPPLIES = [
     stock: 1200,
     minStock: 300,
     unitCost: 18,
-    image: '[https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=400&q=80](https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=400&q=80)',
+    image: 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=400&q=80',
   },
   {
     id: 'sup-4',
@@ -123,7 +126,7 @@ const INITIAL_SUPPLIES = [
     stock: 300,
     minStock: 80,
     unitCost: 45,
-    image: '[https://images.unsplash.com/photo-1626808642875-0aa545482dfb?auto=format&fit=crop&w=400&q=80](https://images.unsplash.com/photo-1626808642875-0aa545482dfb?auto=format&fit=crop&w=400&q=80)',
+    image: 'https://images.unsplash.com/photo-1626808642875-0aa545482dfb?auto=format&fit=crop&w=400&q=80',
   },
   {
     id: 'sup-5',
@@ -132,7 +135,7 @@ const INITIAL_SUPPLIES = [
     stock: 45,
     minStock: 15,
     unitCost: 350,
-    image: '[https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=400&q=80](https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=400&q=80)',
+    image: 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=400&q=80',
   },
   {
     id: 'sup-6',
@@ -141,7 +144,7 @@ const INITIAL_SUPPLIES = [
     stock: 850,
     minStock: 200,
     unitCost: 38,
-    image: '[https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=400&q=80](https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=400&q=80)',
+    image: 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=400&q=80',
   },
 ];
 
@@ -222,47 +225,18 @@ const handleImageUpload = (file, callback) => {
 };
 
 export default function App() {
-  const [theme, setTheme] = useState(() => {
-    const saved = localStorage.getItem('sm_theme_v1');
-    return saved ? JSON.parse(saved) : DEFAULT_THEME;
-  });
+  const [theme, setTheme] = useState(DEFAULT_THEME);
+  const [services, setServices] = useState(INITIAL_SERVICES);
+  const [supplies, setSupplies] = useState(INITIAL_SUPPLIES);
+  const [appointments, setAppointments] = useState(INITIAL_APPOINTMENTS);
+  const [expenses, setExpenses] = useState(INITIAL_EXPENSES);
+  const [schedule, setSchedule] = useState(DEFAULT_SCHEDULE);
 
-  const [services, setServices] = useState(() => {
-    const saved = localStorage.getItem('sm_services_v1');
-    return saved ? JSON.parse(saved) : INITIAL_SERVICES;
-  });
-
-  const [supplies, setSupplies] = useState(() => {
-    const saved = localStorage.getItem('sm_supplies_v1');
-    return saved ? JSON.parse(saved) : INITIAL_SUPPLIES;
-  });
-
-  const [appointments, setAppointments] = useState(() => {
-    const saved = localStorage.getItem('sm_appointments_v1');
-    return saved ? JSON.parse(saved) : INITIAL_APPOINTMENTS;
-  });
-
-  const [expenses, setExpenses] = useState(() => {
-    const saved = localStorage.getItem('sm_expenses_v1');
-    return saved ? JSON.parse(saved) : INITIAL_EXPENSES;
-  });
-
-  const [schedule, setSchedule] = useState(() => {
-    const saved = localStorage.getItem('sm_schedule_v1');
-    return saved ? JSON.parse(saved) : DEFAULT_SCHEDULE;
-  });
-
-  useEffect(() => localStorage.setItem('sm_theme_v1', JSON.stringify(theme)), [theme]);
-  useEffect(() => localStorage.setItem('sm_services_v1', JSON.stringify(services)), [services]);
-  useEffect(() => localStorage.setItem('sm_supplies_v1', JSON.stringify(supplies)), [supplies]);
-  useEffect(() => localStorage.setItem('sm_appointments_v1', JSON.stringify(appointments)), [appointments]);
-  useEffect(() => localStorage.setItem('sm_expenses_v1', JSON.stringify(expenses)), [expenses]);
-  useEffect(() => localStorage.setItem('sm_schedule_v1', JSON.stringify(schedule)), [schedule]);
-
-  // --- NAVEGACIÓN ---
+  // --- NAVEGACIÓN Y AUTH ---
   const [viewMode, setViewMode] = useState('client');
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
-  const [pinInput, setPinInput] = useState('');
+  const [adminEmail, setAdminEmail] = useState('brisamonterrosa12@gmail.com');
+  const [adminPassword, setAdminPassword] = useState('');
   const [pinError, setPinError] = useState(false);
   const [adminTab, setAdminTab] = useState('agenda');
   const [copiedLink, setCopiedLink] = useState(false);
@@ -279,6 +253,55 @@ export default function App() {
     serviceId: '',
     notes: '',
   });
+
+  // Escuchar sesión de Firebase Authentication
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (user) => {
+      setIsAdminAuthenticated(Boolean(user));
+    });
+    return () => unsub();
+  }, []);
+
+  // Sincronización en tiempo real desde Firebase (Público: turnos y servicios)
+  useEffect(() => {
+    const unsubServices = onValue(ref(db, 'servicios'), (snap) => {
+      if (snap.exists()) {
+        const val = snap.val();
+        setServices(Array.isArray(val) ? val : Object.values(val));
+      }
+    });
+
+    const unsubAppointments = onValue(ref(db, 'turnos'), (snap) => {
+      if (snap.exists()) {
+        const val = snap.val();
+        setAppointments(Array.isArray(val) ? val : Object.values(val));
+      } else {
+        setAppointments([]);
+      }
+    });
+
+    return () => {
+      unsubServices();
+      unsubAppointments();
+    };
+  }, []);
+
+  // Sincronizar insumos solo si el administrador inició sesión (Regla auth != null)
+  useEffect(() => {
+    if (!isAdminAuthenticated) return;
+    const unsubSupplies = onValue(ref(db, 'insumos'), (snap) => {
+      if (snap.exists()) {
+        const val = snap.val();
+        setSupplies(Array.isArray(val) ? val : Object.values(val));
+      }
+    });
+    return () => unsubSupplies();
+  }, [isAdminAuthenticated]);
+
+  // Guardar theme, expenses y schedule localmente para no chocar con la regla $otros: false
+  useEffect(() => localStorage.setItem('sm_theme_v1', JSON.stringify(theme)), [theme]);
+  useEffect(() => localStorage.setItem('sm_expenses_v1', JSON.stringify(expenses)), [expenses]);
+  useEffect(() => localStorage.setItem('sm_schedule_v1', JSON.stringify(schedule)), [schedule]);
 
   // --- ESTADOS VISTA CLIENTE ---
   const [clientTab, setClientTab] = useState('book');
@@ -356,6 +379,7 @@ export default function App() {
       notes: clientNotes.trim(),
     };
 
+    set(ref(db, `turnos/${newApt.id}`), newApt);
     setAppointments((prev) => [...prev, newApt]);
     setLastConfirmedBooking(newApt);
     setBookingStep(4);
@@ -400,15 +424,23 @@ export default function App() {
   };
 
   // --- FUNCIONES ADMIN ---
-  const handlePinSubmit = (e) => {
+  const handleAdminLogin = async (e) => {
     e.preventDefault();
-    if (pinInput === '0903') {
+    try {
+      await signInWithEmailAndPassword(auth, adminEmail.trim(), adminPassword);
       setIsAdminAuthenticated(true);
       setPinError(false);
-      setPinInput('');
-    } else {
+      setAdminPassword('');
+    } catch (err) {
+      console.error('Error al iniciar sesión:', err);
       setPinError(true);
     }
+  };
+
+  const handleLogout = async () => {
+    await signOut(auth);
+    setIsAdminAuthenticated(false);
+    setViewMode('client');
   };
 
   const openCloseAppointmentModal = (apt) => {
@@ -440,23 +472,24 @@ export default function App() {
       const usedItem = closingActualSupplies.find((u) => u.supplyId === sup.id);
       if (usedItem && usedItem.qty > 0) {
         totalSupplyCost += usedItem.qty * sup.unitCost;
-        return { ...sup, stock: Math.max(0, sup.stock - usedItem.qty) };
+        const updatedSup = { ...sup, stock: Math.max(0, sup.stock - usedItem.qty) };
+        set(ref(db, `insumos/${sup.id}`), updatedSup);
+        return updatedSup;
       }
       return sup;
     });
 
+    const updatedApt = {
+      ...closingAppointment,
+      status: 'completed',
+      totalPrice: Number(closingFinalPrice),
+      supplyCost: Math.round(totalSupplyCost),
+    };
+
     setSupplies(updatedSupplies);
+    set(ref(db, `turnos/${updatedApt.id}`), updatedApt);
     setAppointments((prev) =>
-      prev.map((a) =>
-        a.id === closingAppointment.id
-          ? {
-              ...a,
-              status: 'completed',
-              totalPrice: Number(closingFinalPrice),
-              supplyCost: Math.round(totalSupplyCost),
-            }
-          : a
-      )
+      prev.map((a) => (a.id === updatedApt.id ? updatedApt : a))
     );
     setClosingAppointment(null);
   };
@@ -464,10 +497,13 @@ export default function App() {
   const handleSaveService = (e) => {
     e.preventDefault();
     if (!editingService.name.trim()) return;
+    const id = editingService.id || `srv-${Date.now()}`;
+    const item = { ...editingService, id };
+    set(ref(db, `servicios/${id}`), item);
     if (editingService.id) {
-      setServices((prev) => prev.map((s) => (s.id === editingService.id ? editingService : s)));
+      setServices((prev) => prev.map((s) => (s.id === id ? item : s)));
     } else {
-      setServices((prev) => [...prev, { ...editingService, id: `srv-${Date.now()}` }]);
+      setServices((prev) => [...prev, item]);
     }
     setEditingService(null);
   };
@@ -475,10 +511,13 @@ export default function App() {
   const handleSaveSupply = (e) => {
     e.preventDefault();
     if (!editingSupply.name.trim()) return;
+    const id = editingSupply.id || `sup-${Date.now()}`;
+    const item = { ...editingSupply, id };
+    set(ref(db, `insumos/${id}`), item);
     if (editingSupply.id) {
-      setSupplies((prev) => prev.map((s) => (s.id === editingSupply.id ? editingSupply : s)));
+      setSupplies((prev) => prev.map((s) => (s.id === id ? item : s)));
     } else {
-      setSupplies((prev) => [...prev, { ...editingSupply, id: `sup-${Date.now()}` }]);
+      setSupplies((prev) => [...prev, item]);
     }
     setEditingSupply(null);
   };
@@ -490,12 +529,15 @@ export default function App() {
     const newUnitCost =
       restockTotalCost > 0 ? Math.round((restockTotalCost / restockQty) * 100) / 100 : restockModal.unitCost;
 
+    const updatedSup = {
+      ...restockModal,
+      stock: Number(restockModal.stock) + Number(restockQty),
+      unitCost: newUnitCost,
+    };
+
+    set(ref(db, `insumos/${restockModal.id}`), updatedSup);
     setSupplies((prev) =>
-      prev.map((s) =>
-        s.id === restockModal.id
-          ? { ...s, stock: Number(s.stock) + Number(restockQty), unitCost: newUnitCost }
-          : s
-      )
+      prev.map((s) => (s.id === restockModal.id ? updatedSup : s))
     );
 
     if (restockAddExpense && restockTotalCost > 0) {
@@ -675,7 +717,7 @@ export default function App() {
 
             {theme.instagramHandle && (
               <a
-                href={`[https://instagram.com/$](https://instagram.com/$){theme.instagramHandle.replace('@', '')}`}
+                href={`https://instagram.com/${theme.instagramHandle.replace('@', '')}`}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border border-zinc-200 hover:opacity-80 transition"
@@ -1013,7 +1055,7 @@ export default function App() {
               className="rounded-2xl shadow-sm border border-zinc-200 p-6"
               style={{ backgroundColor: theme.cardColor }}
             >
-              <h2 className="text-xl font-bold mb-1">Consultar o Cancelar Mis Turnos</h2>
+              <h2 className="text-xl font-bold mb-1">Consultar Mis Turnos</h2>
               <p className="text-sm opacity-70 mb-5">Ingresá el número de teléfono con el que realizaste la reserva.</p>
 
               <div className="flex gap-2 max-w-md mb-6">
@@ -1067,19 +1109,6 @@ export default function App() {
                             — <strong>{formatCurrency(apt.totalPrice)}</strong>
                           </p>
                         </div>
-
-                        {apt.status === 'confirmed' && (
-                          <button
-                            onClick={() =>
-                              setAppointments((prev) =>
-                                prev.map((a) => (a.id === apt.id ? { ...a, status: 'cancelled' } : a))
-                              )
-                            }
-                            className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-50 text-red-600 hover:bg-red-100 transition"
-                          >
-                            Cancelar Turno
-                          </button>
-                        )}
                       </div>
                     ))}
                 </div>
@@ -1090,7 +1119,7 @@ export default function App() {
       )}
 
       {/* =====================================================================
-          VISTA 2: PANEL DE DUEÑO / ADMINISTRACIÓN
+          VISTA 2: PANEL DE DUEÑO / ADMINISTRACIÓN (FIREBASE AUTH)
          ===================================================================== */}
       {viewMode === 'admin' && !isAdminAuthenticated && (
         <div className="max-w-sm mx-auto px-4 py-16">
@@ -1105,18 +1134,35 @@ export default function App() {
               <Lock className="w-6 h-6"/>
             </div>
             <h2 className="text-lg font-bold">Panel de Administración</h2>
-            <p className="text-xs opacity-70 mt-1 mb-5">Ingresá tu PIN de acceso</p>
+            <p className="text-xs opacity-70 mt-1 mb-5">Ingresá con tu cuenta de administrador</p>
 
-            <form onSubmit={handlePinSubmit} className="space-y-3">
-              <input
-                type="password"
-                maxLength={4}
-                placeholder="••••"
-                value={pinInput}
-                onChange={(e) => setPinInput(e.target.value)}
-                className="w-full text-center tracking-[0.5em] text-xl font-bold py-2.5 rounded-xl border border-zinc-300 bg-transparent focus:outline-none"
-              />
-              {pinError && <p className="text-xs text-red-600">PIN incorrecto.</p>}
+            <form onSubmit={handleAdminLogin} className="space-y-3 text-left">
+              <div>
+                <label className="block text-xs font-semibold mb-1">Correo electrónico</label>
+                <input
+                  type="email"
+                  required
+                  value={adminEmail}
+                  onChange={(e) => setAdminEmail(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 bg-transparent text-sm focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">Contraseña</label>
+                <input
+                  type="password"
+                  required
+                  placeholder="••••••••"
+                  value={adminPassword}
+                  onChange={(e) => setAdminPassword(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 bg-transparent text-sm focus:outline-none"
+                />
+              </div>
+              {pinError && (
+                <p className="text-xs text-red-600 text-center">
+                  Correo o contraseña incorrectos.
+                </p>
+              )}
               <button
                 type="submit"
                 className="w-full text-white font-semibold py-2.5 rounded-xl transition"
@@ -1148,33 +1194,41 @@ export default function App() {
             </div>
           )}
 
-          <div className="flex flex-wrap gap-2 mb-6 border-b border-zinc-200 pb-4">
-            {[
-              { id: 'agenda', label: 'Agenda y Turnos', icon: Calendar },
-              { id: 'services', label: 'Servicios e Imágenes', icon: Scissors },
-              { id: 'supplies', label: 'Insumos y Stock', icon: Package },
-              { id: 'finances', label: 'Gastos y Ganancias', icon: BarChart3 },
-              { id: 'customize', label: 'Personalización y Redes', icon: Palette },
-              { id: 'schedule', label: 'Horarios', icon: Clock },
-            ].map((tab) => {
-              const Icon = tab.icon;
-              const active = adminTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setAdminTab(tab.id)}
-                  className="px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 transition border"
-                  style={
-                    active
-                      ? { backgroundColor: theme.primaryColor, color: '#ffffff', borderColor: theme.primaryColor }
-                      : { backgroundColor: theme.cardColor, color: theme.textColor, borderColor: '#e4e4e7' }
-                  }
-                >
-                  <Icon className="w-4 h-4"/>
-                  {tab.label}
-                </button>
-              );
-            })}
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-6 border-b border-zinc-200 pb-4">
+            <div className="flex flex-wrap gap-2">
+              {[
+                { id: 'agenda', label: 'Agenda y Turnos', icon: Calendar },
+                { id: 'services', label: 'Servicios e Imágenes', icon: Scissors },
+                { id: 'supplies', label: 'Insumos y Stock', icon: Package },
+                { id: 'finances', label: 'Gastos y Ganancias', icon: BarChart3 },
+                { id: 'customize', label: 'Personalización y Redes', icon: Palette },
+                { id: 'schedule', label: 'Horarios', icon: Clock },
+              ].map((tab) => {
+                const Icon = tab.icon;
+                const active = adminTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => setAdminTab(tab.id)}
+                    className="px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 transition border"
+                    style={
+                      active
+                        ? { backgroundColor: theme.primaryColor, color: '#ffffff', borderColor: theme.primaryColor }
+                        : { backgroundColor: theme.cardColor, color: theme.textColor, borderColor: '#e4e4e7' }
+                    }
+                  >
+                    <Icon className="w-4 h-4"/>
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              onClick={handleLogout}
+              className="px-3.5 py-2 rounded-xl text-xs font-semibold border border-zinc-300 text-zinc-600 hover:bg-zinc-100"
+            >
+              Cerrar sesión
+            </button>
           </div>
 
           {/* TAB 1: AGENDA Y TURNOS */}
@@ -1282,6 +1336,7 @@ export default function App() {
                 supplyCost: 0,
                 notes: manualApt.notes.trim() || 'Turno manual',
               };
+              set(ref(db, `turnos/${newApt.id}`), newApt);
               setAppointments((prev) => [...prev, newApt]);
               setSelectedAgendaDate(manualApt.date);
               setAgendaCursorDate(manualApt.date);
@@ -1500,13 +1555,13 @@ export default function App() {
                               </button>
                               <button
                                 type="button"
-                                onClick={() =>
+                                onClick={() => {
+                                  const cancelled = { ...apt, status: 'cancelled' };
+                                  set(ref(db, `turnos/${apt.id}`), cancelled);
                                   setAppointments((prev) =>
-                                    prev.map((a) =>
-                                      a.id === apt.id ? { ...a, status: 'cancelled' } : a
-                                    )
-                                  )
-                                }
+                                    prev.map((a) => (a.id === apt.id ? cancelled : a))
+                                  );
+                                }}
                                 className="p-2 rounded-xl bg-red-50 text-red-600 hover:bg-red-100"
                                 title="Cancelar turno"
                               >
@@ -1700,7 +1755,10 @@ export default function App() {
                                 <Edit3 className="w-4 h-4"/>
                               </button>
                               <button
-                                onClick={() => setServices((prev) => prev.filter((s) => s.id !== srv.id))}
+                                onClick={() => {
+                                  set(ref(db, `servicios/${srv.id}`), null);
+                                  setServices((prev) => prev.filter((s) => s.id !== srv.id));
+                                }}
                                 className="p-2 rounded-lg hover:bg-red-50 text-red-500"
                               >
                                 <Trash2 className="w-4 h-4"/>
@@ -1801,7 +1859,10 @@ export default function App() {
                           <Edit3 className="w-4 h-4"/>
                         </button>
                         <button
-                          onClick={() => setSupplies((prev) => prev.filter((s) => s.id !== sup.id))}
+                          onClick={() => {
+                            set(ref(db, `insumos/${sup.id}`), null);
+                            setSupplies((prev) => prev.filter((s) => s.id !== sup.id));
+                          }}
                           className="p-1.5 rounded-lg hover:bg-red-50 text-red-500"
                         >
                           <Trash2 className="w-4 h-4"/>
